@@ -9,6 +9,10 @@ TODO:
       count to the max except for darter2.
     - Provide a down-service that brings down all of the services
       but doesn't power off the geekoms.
+  * The total farm CPU bar should probably not include nodes that
+    are being used for local work, i.e. if a node has >0 local
+    workers and no remote workers then it should not be included
+    in the CPU bar and total count/%.
   * The bandwidth update script needs to compute the ratio and
     edit the config somehow. Since most builds will be incremen-
     tal, it seems that the download might be more important,
