@@ -425,6 +425,12 @@ local function update_data( cxn, opts )
   stats.active_cores = assert( state.active_core_count )
   stats.core_utilization = percent( stats.active_cores,
                                     stats.cores )
+  stats.eligible_cores = assert( state.eligible_core_count )
+  stats.eligible_active_cores = assert(
+                                    state.eligible_active_core_count )
+  stats.eligible_core_utilization = percent(
+                                        stats.eligible_active_cores,
+                                        stats.eligible_cores )
   stats.mem = assert( state.mem_total_gb )
   stats.active_mem = assert( state.mem_used_gb )
   stats.mem_utilization = percent( stats.active_mem, stats.mem )
@@ -792,7 +798,7 @@ local function redraw( out )
     advance()
     move{ x=3 }
     local smoothed_cpu = advance_cpu( 'global', g_data.stats
-                                          .core_utilization )
+                                          .eligible_core_utilization )
     cpu_progress_bar( COLS - 6, smoothed_cpu )
     out:fg( terminal.gruvbox.blue )
     center( '(core utilization)' )
@@ -824,9 +830,10 @@ local function redraw( out )
     out:fg( DARK_LABEL )
     text( out, 'cores: ' )
     out:reset()
-    text( out, '%3d', floor( g_data.stats.active_cores ) )
-    text( out, '/%s', g_data.stats.cores )
-    text( out, ' (%.1f%%)', g_data.stats.core_utilization * 100 )
+    text( out, '%3d', floor( g_data.stats.eligible_active_cores ) )
+    text( out, '/%s', g_data.stats.eligible_cores )
+    text( out, ' (%.1f%%)',
+          g_data.stats.eligible_core_utilization * 100 )
 
     text( out, '  ' )
     out:fg( DARK_LABEL )

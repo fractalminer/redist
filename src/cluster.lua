@@ -82,8 +82,11 @@ local function query_cluster_state( cxn, opts )
   state.mem_used_gb = 0
   state.mem_percent_used = 0
   state.core_count = 0
+  state.eligible_core_count = 0 -- nodes only doing remote comp.
   state.active_core_count = 0
+  state.eligible_active_core_count = 0
   state.cores_percent_used = 0
+  state.eligible_cores_percent_used = 0
   state.worker_deaths = 0
   state.compile_queue_size = cxn:llen(
                                  (keys.remote_global_queue()) )
@@ -116,13 +119,6 @@ local function query_cluster_state( cxn, opts )
                                       0 )
     node.active_core_count = node.core_count *
                                  node.cores_percent_used
-    state.core_count = state.core_count +
-                           node_telemetry.cores_total
-    state.active_core_count = state.active_core_count +
-                                  node.core_count *
-                                  node.cores_percent_used
-    state.mem_total_gb = state.mem_total_gb + node.mem_total_gb
-    state.mem_used_gb = state.mem_used_gb + node.mem_used_gb
     local function get_count( label )
       local key = keys.worker_presence_set( name, label )
       return number( cxn:scard( key ) or 0 )
@@ -132,14 +128,16 @@ local function query_cluster_state( cxn, opts )
     node.local_worker_count = get_count( 'workers_local' )
     node.local_active_worker_count = get_count(
                                          'workers_active_local' )
-    state.active_worker_count = state.active_worker_count +
-                                    node.active_worker_count
-    state.local_active_worker_count =
-        state.local_active_worker_count +
-            node.local_active_worker_count
-    state.worker_count = state.worker_count + node.worker_count
-    state.local_worker_count = state.local_worker_count +
-                                   node.local_worker_count
+    node.eligible_core_count = assert( node.core_count )
+    node.eligible_active_core_count = assert(
+                                          node.eligible_core_count )
+    if node.local_worker_count > 0 and node.worker_count ==
+        node.local_worker_count then
+      -- We have a node that is only being used for local prepro-
+      -- cessing.
+      node.eligible_core_count = 0
+      node.eligible_active_core_count = 0
+    end
 
     local remote_target_count =
         WorkerCount( cxn, name, 'remote' ):get()
@@ -164,10 +162,34 @@ local function query_cluster_state( cxn, opts )
                                            name )) ) ) or 0
     state.worker_deaths = state.worker_deaths +
                               node.worker_deaths
+    state.active_worker_count = state.active_worker_count +
+                                    node.active_worker_count
+    state.local_active_worker_count =
+        state.local_active_worker_count +
+            node.local_active_worker_count
+    state.worker_count = state.worker_count + node.worker_count
+    state.local_worker_count = state.local_worker_count +
+                                   node.local_worker_count
+    state.core_count = state.core_count + node.core_count
+    state.eligible_core_count = state.eligible_core_count +
+                                    node.eligible_core_count
+    state.active_core_count = state.active_core_count +
+                                  node.core_count *
+                                  node.cores_percent_used
+    state.eligible_active_core_count =
+        state.eligible_active_core_count +
+            node.eligible_core_count * node.cores_percent_used
+    state.mem_total_gb = state.mem_total_gb + node.mem_total_gb
+    state.mem_used_gb = state.mem_used_gb + node.mem_used_gb
   end
   if state.core_count > 0 then
     state.cores_percent_used = state.active_core_count /
                                    state.core_count
+  end
+  if state.eligible_core_count > 0 then
+    state.eligible_cores_percent_used =
+        state.eligible_active_core_count /
+            state.eligible_core_count
   end
   if state.mem_used_gb > 0 then
     state.mem_percent_used = state.mem_used_gb /
