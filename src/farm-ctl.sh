@@ -16,7 +16,7 @@ source cxn.sh
 # Constants.
 # ---------------------------------------------------------------
 commands=(
-  "up-dash-down"
+  "up-dash"
   "up"
   "dash"
   "down"
@@ -150,10 +150,9 @@ function command_dash() {
   on_thelio 'cd /home/dsicilia/dev/redist/src; lua dashboard.lua'
 }
 
-function command_up_dash_down() {
+function command_up_dash() {
   command_up
   command_dash
-  command_down
 }
 
 # ---------------------------------------------------------------
@@ -163,8 +162,8 @@ function execute() {
   local cmd="$1"
 
   case "$cmd" in
-    "up-dash-down")
-      command_up_dash_down
+    "up-dash")
+      command_up_dash
       ;;
     "up")
       command_up
