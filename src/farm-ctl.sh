@@ -30,10 +30,17 @@ g_is_local=0
 # ---------------------------------------------------------------
 # Helpers.
 # ---------------------------------------------------------------
-function on_local_network() {
-  if ping -W.5 -q -c1 thelio &>/dev/null; then
+function quick_ping() {
+  local host="$1"
+  if ping -W.5 -q -c1 "$host" &>/dev/null; then
     return 0
   fi
+  return 1
+}
+
+function on_local_network() {
+  if quick_ping thelio;       then return 0; fi
+  if quick_ping thelio.local; then return 0; fi
   return 1
 }
 
