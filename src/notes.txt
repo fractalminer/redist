@@ -1,6 +1,13 @@
 # vim: syntax=yaml
 TODO:
 -----------------------------------------------------------------
+  * The compile-times sorted set includes the full path, so it
+    will accrue multiple versions of the same file, taking up
+    space in the top 10:
+      * /home/dsicilia/dev/revolution-now/src/config/registrars.cpp
+      * /home/dsicilia/dev/rn2/src/config/registrars.cpp
+    We need to remove the /home/dsicilia/dev/xxx/ prefix before
+    storing it.
   * The farm-ctl script needs to:
     - Confirm when selecting `down`.
     - Confirm after up-dash-down is about to bring the cluster
